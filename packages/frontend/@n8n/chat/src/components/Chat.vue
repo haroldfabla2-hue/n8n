@@ -130,9 +130,9 @@ onUnmounted(() => {
 	<Layout class="chat-wrapper">
 		<template #header>
 			<div class="chat-heading">
-				<h1>
+				<h2>
 					{{ t('title') }}
-				</h1>
+				</h2>
 				<button
 					v-if="showCloseButton"
 					class="chat-close-button"
