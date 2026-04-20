@@ -88,7 +88,28 @@ export async function execute(this: IExecuteFunctions, i: number): Promise<INode
 	const options = this.getNodeParameter('options', i, {});
 
 	let name = this.getNodeParameter('name', i) as string;
-	name = name ? name : `Copy of ${file.cachedResultName}`;
+
+	// If no name is provided, get the original file name and use "Copy of {original name}"
+	if (!name) {
+		// Get the original file details to retrieve its name
+		const qs = {
+			includeItemsFromAllDrives: true,
+			supportsAllDrives: true,
+			spaces: 'appDataFolder, drive',
+			corpora: 'allDrives',
+		};
+		
+		const originalFile = await googleApiRequest.call(
+			this,
+			'GET',
+			`/drive/v3/files/${fileId}`,
+			{},
+			qs,
+		);
+		
+		const originalFileName = (originalFile as IDataObject).name as string;
+		name = `Copy of ${originalFileName}`;
+	}
 
 	const copyRequiresWriterPermission = options.copyRequiresWriterPermission || false;
 
